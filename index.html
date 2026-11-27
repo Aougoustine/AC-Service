@@ -40,7 +40,7 @@
     "addressRegion": "Hauts-de-France",
     "addressCountry": "FR"
   },
-  "geo": {"@type": "GeoCoordinates", "latitude": 50.869, "longitude": 2.415},
+  "geo": {"@type": "GeoCoordinates", "latitude": 50.89, "longitude": 2.4276},
   "areaServed": [
     {"@type": "City", "name": "Esquelbecq"},
     {"@type": "City", "name": "Dunkerque"},
@@ -296,6 +296,25 @@ footer span{color:var(--cyan);}
 .zone-tags{display:flex;flex-wrap:wrap;justify-content:center;gap:.6rem;margin:1.2rem 0;}
 .zone-link{font-family:'Rajdhani',sans-serif;font-weight:700;letter-spacing:.04em;text-transform:uppercase;text-decoration:none;}
 .zone-links{display:flex;flex-wrap:wrap;justify-content:center;gap:.5rem 1.6rem;}
+.zone-check{max-width:520px;margin:1.6rem auto 0;text-align:left;position:relative;}
+.zone-check label{display:block;font-family:'Rajdhani',sans-serif;font-weight:700;letter-spacing:.05em;text-transform:uppercase;color:var(--white);font-size:1.05rem;text-align:center;margin-bottom:.7rem;}
+.zone-check-row{display:flex;gap:.6rem;}
+.zone-check input{flex:1;min-width:0;background:rgba(255,255,255,.05);border:1px solid var(--border);border-radius:6px;color:var(--white);font-family:'Inter',sans-serif;font-size:1rem;padding:.8rem 1rem;}
+.zone-check input:focus{outline:none;border-color:var(--cyan);box-shadow:0 0 0 3px rgba(0,180,216,.18);}
+.zone-check input::placeholder{color:rgba(168,192,214,.6);}
+.zone-check button{border:none;cursor:pointer;padding:.8rem 1.5rem;font-size:1rem;}
+.zone-suggest{position:absolute;left:0;right:0;z-index:20;margin:.3rem 0 0;padding:.3rem;list-style:none;background:#02132f;border:1px solid var(--border);border-radius:8px;box-shadow:0 12px 26px rgba(0,0,0,.5);max-height:240px;overflow-y:auto;}
+.zone-suggest[hidden]{display:none;}
+.zone-suggest li{padding:.55rem .8rem;border-radius:6px;cursor:pointer;color:var(--white);font-size:.95rem;}
+.zone-suggest li span{color:var(--text-light);}
+.zone-suggest li:hover,.zone-suggest li.on{background:rgba(0,180,216,.16);}
+.zone-result{display:none;margin:1rem 0 0;padding:.9rem 1.1rem;border-radius:8px;text-align:center;font-size:.95rem;line-height:1.55;}
+.zone-result.show{display:block;}
+.zone-result.ok{background:rgba(46,204,143,.1);border:1px solid rgba(46,204,143,.45);color:#7ee0b3;}
+.zone-result.limit{background:rgba(255,178,56,.1);border:1px solid rgba(255,178,56,.45);color:#ffd08a;}
+.zone-result.out{background:rgba(255,255,255,.05);border:1px solid var(--border);color:var(--text-light);}
+.zone-result a{font-weight:700;}
+@media(max-width:560px){.zone-check-row{flex-direction:column;}.zone-check button{width:100%;max-width:none;}}
 .interv-more{display:block;margin-top:.9rem;font-size:.85rem;font-weight:600;color:var(--cyan);text-decoration:none;}
 .interv-more:hover{text-decoration:underline;}
 .interv-card ul + .interv-more{margin-top:1.2rem;}
@@ -1027,7 +1046,17 @@ footer span{color:var(--cyan);}
     <div class="zone-tags">
       <span class="tag">Dunkerque</span><span class="tag">Saint-Omer</span><span class="tag">Hazebrouck</span><span class="tag">Bergues</span><span class="tag">Cassel</span><span class="tag">Bailleul</span><span class="tag">Lumbres</span><span class="tag">Wormhout</span><span class="tag">Steenvoorde</span><span class="tag">Watten</span><span class="tag">Esquelbecq</span>
     </div>
-    <p>et leurs environs. Votre commune n'est pas citée ? Appelez-nous au <a href="tel:+33744859895">07 44 85 98 95</a> pour vérifier que nous pouvons nous déplacer chez vous.</p>
+    <p>et leurs environs.</p>
+    <div class="zone-check" id="zoneCheck">
+      <label for="zoneCity">Votre commune est-elle dans mon secteur ?</label>
+      <div class="zone-check-row">
+        <input id="zoneCity" type="text" inputmode="search" autocomplete="off" placeholder="Votre ville ou code postal" aria-autocomplete="list" aria-controls="zoneSuggest" maxlength="60">
+        <button type="button" class="btn-primary" id="zoneBtn">Vérifier</button>
+      </div>
+      <ul class="zone-suggest" id="zoneSuggest" role="listbox" hidden></ul>
+      <p class="zone-result" id="zoneResult" role="status" aria-live="polite"></p>
+    </div>
+    <p>Une question sur votre secteur ? Appelez-nous au <a href="tel:+33744859895">07 44 85 98 95</a>.</p>
     <p class="zone-links"><a class="zone-link" href="reparateur-electromenager-dunkerque.html">Dunkerque →</a> <a class="zone-link" href="reparateur-electromenager-saint-omer.html">Saint-Omer →</a> <a class="zone-link" href="reparateur-electromenager-hazebrouck.html">Hazebrouck →</a> <a class="zone-link" href="reparateur-electromenager-esquelbecq.html">Esquelbecq, Bergues, Wormhout →</a></p>
   </div>
 </section>
@@ -1208,6 +1237,98 @@ document.querySelectorAll('.avis-toggle').forEach(toggle=>{
     toggle.textContent = expanded ? 'Réduire ▲' : 'Lire la suite ▾';
   });
 });
+</script>
+<script>
+/* Vérificateur de secteur : rayon de 40 km (à vol d'oiseau) autour d'Esquelbecq, plus une marge de 2 km.
+   Les communes viennent de l'API officielle geo.api.gouv.fr ; seul le nom de ville ou le code postal saisi est envoyé. */
+(function(){
+  var ORIGIN={lat:50.89,lon:2.4276}, RAYON=40, MARGE=2;
+  var input=document.getElementById('zoneCity'), btn=document.getElementById('zoneBtn'),
+      list=document.getElementById('zoneSuggest'), out=document.getElementById('zoneResult');
+  if(!input||!btn||!list||!out) return;
+  var timer=null, items=[], active=-1, seq=0;
+  function km(lat,lon){
+    var r=Math.PI/180, dLat=(lat-ORIGIN.lat)*r, dLon=(lon-ORIGIN.lon)*r;
+    var a=Math.sin(dLat/2)*Math.sin(dLat/2)+Math.cos(ORIGIN.lat*r)*Math.cos(lat*r)*Math.sin(dLon/2)*Math.sin(dLon/2);
+    return 12742*Math.atan2(Math.sqrt(a),Math.sqrt(1-a));
+  }
+  function esc(s){return String(s).replace(/[&<>"]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c];});}
+  function url(q){
+    var base='https://geo.api.gouv.fr/communes?fields=nom,centre,codesPostaux,departement&limit=6&';
+    return /^\d{5}$/.test(q) ? base+'codePostal='+q : base+'nom='+encodeURIComponent(q)+'&boost=population';
+  }
+  function search(q){
+    return fetch(url(q)).then(function(r){ if(!r.ok) throw new Error('api'); return r.json(); });
+  }
+  function hideList(){ list.hidden=true; list.innerHTML=''; items=[]; active=-1; }
+  function showList(data){
+    items=data; active=-1;
+    if(!data.length){ hideList(); return; }
+    list.innerHTML=data.map(function(c,i){
+      var cp=(c.codesPostaux||[])[0]||'';
+      return '<li role="option" data-i="'+i+'">'+esc(c.nom)+' <span>('+esc(cp)+(c.departement?', '+esc(c.departement.nom):'')+')</span></li>';
+    }).join('');
+    list.hidden=false;
+  }
+  function verdict(c){
+    var d=km(c.centre.coordinates[1],c.centre.coordinates[0]);
+    var nom=esc(c.nom), cp=(c.codesPostaux||[])[0]||'';
+    var tel='<a href="tel:+33744859895">07 44 85 98 95</a>';
+    out.className='zone-result show';
+    if(d<=RAYON){
+      out.classList.add('ok');
+      out.innerHTML='✅ <strong>'+nom+'</strong> '+(cp?'('+esc(cp)+') ':'')+'est dans mon secteur d\'intervention. <a href="rdv.html">Prendre rendez-vous</a>';
+    } else if(d<=RAYON+MARGE){
+      out.classList.add('limit');
+      out.innerHTML='⚠️ <strong>'+nom+'</strong> est en limite de mon secteur. Appelez-moi au '+tel+' pour que je vous confirme si je peux me déplacer.';
+    } else {
+      out.classList.add('out');
+      out.innerHTML='<strong>'+nom+'</strong> semble en dehors de mon secteur (rayon de 40 km autour d\'Esquelbecq). Si vous pensez que c\'est une erreur, appelez-moi au '+tel+'.';
+    }
+  }
+  function pick(i){
+    var c=items[i]; if(!c) return;
+    input.value=c.nom; hideList(); verdict(c);
+  }
+  function fail(){
+    out.className='zone-result show out';
+    out.innerHTML='Je n\'ai pas pu vérifier votre commune pour le moment. Appelez-moi au <a href="tel:+33744859895">07 44 85 98 95</a>, je vous réponds tout de suite.';
+  }
+  function validate(){
+    var q=input.value.trim();
+    hideList();
+    if(q.length<2){ out.className='zone-result show out'; out.textContent='Saisissez le nom de votre commune ou votre code postal.'; return; }
+    var n=++seq;
+    search(q).then(function(data){
+      if(n!==seq) return;
+      if(!data.length){ out.className='zone-result show out'; out.innerHTML='Je ne trouve pas cette commune. Vérifiez l\'orthographe, ou appelez-moi au <a href="tel:+33744859895">07 44 85 98 95</a>.'; return; }
+      var exact=data.filter(function(c){ return c.nom.toLowerCase()===q.toLowerCase(); });
+      if(data.length>1 && exact.length!==1){ showList(data); out.className='zone-result'; out.textContent=''; return; }
+      verdict(exact.length===1?exact[0]:data[0]);
+    }).catch(fail);
+  }
+  input.addEventListener('input',function(){
+    out.className='zone-result'; out.textContent='';
+    clearTimeout(timer);
+    var q=input.value.trim();
+    if(q.length<2){ hideList(); return; }
+    timer=setTimeout(function(){
+      var n=++seq;
+      search(q).then(function(d){ if(n===seq) showList(d); }).catch(function(){ hideList(); });
+    },250);
+  });
+  input.addEventListener('keydown',function(e){
+    if(e.key==='ArrowDown'&&items.length){ e.preventDefault(); active=(active+1)%items.length; }
+    else if(e.key==='ArrowUp'&&items.length){ e.preventDefault(); active=(active-1+items.length)%items.length; }
+    else if(e.key==='Enter'){ e.preventDefault(); if(active>=0) pick(active); else validate(); return; }
+    else if(e.key==='Escape'){ hideList(); return; }
+    else return;
+    [].forEach.call(list.children,function(li,i){ li.classList.toggle('on',i===active); });
+  });
+  list.addEventListener('mousedown',function(e){ var li=e.target.closest('li'); if(li){ e.preventDefault(); pick(+li.getAttribute('data-i')); } });
+  document.addEventListener('click',function(e){ if(!e.target.closest('#zoneCheck')) hideList(); });
+  btn.addEventListener('click',validate);
+})();
 </script>
 </body>
 </html>
