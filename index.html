@@ -1071,7 +1071,7 @@ footer span{color:var(--cyan);}
     </div>
     <div class="zone-map-wrap" id="zoneMapWrap">
       <div class="zone-map" id="zoneMap" role="region" aria-label="Carte du secteur d'intervention autour d'Esquelbecq"></div>
-      <p class="zone-map-note"><i></i>Zone verte : moins de 40 km par la route depuis Esquelbecq (itinéraire le plus court).</p>
+      <p class="zone-map-note"><i></i>Zone verte : moins de 40 km par la route depuis Esquelbecq (itinéraire le plus court). Distances indicatives.</p>
     </div>
     <p>Une question sur votre secteur ? Appelez-nous au <a href="tel:+33744859895">07 44 85 98 95</a>.</p>
     <p class="zone-links"><a class="zone-link" href="reparateur-electromenager-dunkerque.html">Dunkerque →</a> <a class="zone-link" href="reparateur-electromenager-saint-omer.html">Saint-Omer →</a> <a class="zone-link" href="reparateur-electromenager-hazebrouck.html">Hazebrouck →</a> <a class="zone-link" href="reparateur-electromenager-esquelbecq.html">Esquelbecq, Bergues, Wormhout →</a></p>
@@ -1258,8 +1258,7 @@ document.querySelectorAll('.avis-toggle').forEach(toggle=>{
 <script>
 /* Vérificateur de secteur : 40 km PAR LA ROUTE (itinéraire le plus COURT) depuis Esquelbecq, plus une marge de 2 km.
    Communes : API officielle geo.api.gouv.fr (seul le nom ou le code postal saisi est envoyé).
-   Itinéraire : moteur Valhalla (FOSSGIS, données OpenStreetMap), uniquement les coordonnées du centre de la commune choisie.
-   La route étant toujours plus longue que la ligne droite, une commune à plus de 42 km à vol d'oiseau est écartée sans calcul. */
+   Itinéraire : moteur Valhalla (FOSSGIS, données OpenStreetMap), uniquement les coordonnées du centre de la commune choisie. */
 (function(){
   var ORIGIN={lat:50.89,lon:2.4276}, RAYON=40, MARGE=2;
   var input=document.getElementById('zoneCity'), btn=document.getElementById('zoneBtn'),
@@ -1292,16 +1291,17 @@ document.querySelectorAll('.avis-toggle').forEach(toggle=>{
   function show(c,d,shape){
     var nom=esc(c.nom), cp=(c.codesPostaux||[])[0]||'';
     var tel='<a href="tel:+33744859895">07 44 85 98 95</a>';
+    var dist=d.toFixed(1).replace('.',',')+' km par la route depuis Esquelbecq';
     out.className='zone-result show';
     if(d<=RAYON){
       out.classList.add('ok');
-      out.innerHTML='✅ <strong>'+nom+'</strong> '+(cp?'('+esc(cp)+') ':'')+'est dans mon secteur d\'intervention. <a href="rdv.html">Prendre rendez-vous</a>';
+      out.innerHTML='✅ <strong>'+nom+'</strong> '+(cp?'('+esc(cp)+') ':'')+'est dans mon secteur d\'intervention : '+dist+'. <a href="rdv.html">Prendre rendez-vous</a>';
     } else if(d<=RAYON+MARGE){
       out.classList.add('limit');
-      out.innerHTML='⚠️ <strong>'+nom+'</strong> est en limite de mon secteur. Appelez-moi au '+tel+' pour que je vous confirme si je peux me déplacer.';
+      out.innerHTML='⚠️ <strong>'+nom+'</strong> est en limite de mon secteur ('+dist+'). Appelez-moi au '+tel+' pour que je vous confirme si je peux me déplacer.';
     } else {
       out.classList.add('no');
-      out.innerHTML='❌ <strong>'+nom+'</strong> '+(cp?'('+esc(cp)+') ':'')+'est en dehors de mon secteur d\'intervention (plus de 40 km par la route depuis Esquelbecq).';
+      out.innerHTML='❌ <strong>'+nom+'</strong> '+(cp?'('+esc(cp)+') ':'')+'est en dehors de mon secteur d\'intervention : '+dist+'.';
     }
     mapMark(c, out.classList.contains('ok')?'ok':(out.classList.contains('limit')?'limit':'no'), shape);
   }
@@ -1363,7 +1363,7 @@ document.querySelectorAll('.avis-toggle').forEach(toggle=>{
   var seqV=0;
   function verdict(c){
     var lat=c.centre.coordinates[1], lon=c.centre.coordinates[0], n=++seqV;
-    if(km(lat,lon)>RAYON+MARGE){ show(c,999); return; }
+
     out.className='zone-result show out'; out.textContent='Calcul de l\'itinéraire…';
     var q={locations:[{lat:ORIGIN.lat,lon:ORIGIN.lon},{lat:lat,lon:lon}],costing:'auto',costing_options:{auto:{shortest:true}},units:'kilometers',directions_type:'none'};
     fetch('https://valhalla1.openstreetmap.de/route?json='+encodeURIComponent(JSON.stringify(q)))
