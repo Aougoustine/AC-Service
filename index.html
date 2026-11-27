@@ -92,7 +92,7 @@
     {
       "@type": "Question",
       "name": "Dans quelles villes intervenez-vous ?",
-      "acceptedAnswer": {"@type": "Answer", "text": "J'interviens à domicile à Esquelbecq et dans un rayon de 40 km : Dunkerque, Saint-Omer, Bergues, Cassel, Hazebrouck, Bailleul, Lumbres, Wormhout, Steenvoorde, Watten et leurs environs (Nord 59 / Pas-de-Calais 62)."}
+      "acceptedAnswer": {"@type": "Answer", "text": "J'interviens à domicile à Esquelbecq et à moins de 40 km par la route : Dunkerque, Saint-Omer, Bergues, Cassel, Hazebrouck, Bailleul, Lumbres, Wormhout, Steenvoorde, Watten et leurs environs (Nord 59 / Pas-de-Calais 62)."}
     },
     {
       "@type": "Question",
@@ -1042,7 +1042,7 @@ footer span{color:var(--cyan);}
   <h2 class="section-title reveal">Zone <span>d'intervention</span></h2>
   <div class="section-line reveal"></div>
   <div class="zone-inner reveal">
-    <p>AC SERVICE intervient à domicile à Esquelbecq et dans un rayon de 40 km, dans le Nord (59) et le Pas-de-Calais (62) :</p>
+    <p>AC SERVICE intervient à domicile à Esquelbecq et à moins de 40 km par la route, dans le Nord (59) et le Pas-de-Calais (62) :</p>
     <div class="zone-tags">
       <span class="tag">Dunkerque</span><span class="tag">Saint-Omer</span><span class="tag">Hazebrouck</span><span class="tag">Bergues</span><span class="tag">Cassel</span><span class="tag">Bailleul</span><span class="tag">Lumbres</span><span class="tag">Wormhout</span><span class="tag">Steenvoorde</span><span class="tag">Watten</span><span class="tag">Esquelbecq</span>
     </div>
@@ -1079,7 +1079,7 @@ footer span{color:var(--cyan);}
     </details>
     <details class="faq-item reveal" name="faq-group">
       <summary>Dans quelles villes intervenez-vous ?</summary>
-      <p>J'interviens à domicile à Esquelbecq et dans un rayon de 40 km : Dunkerque, Saint-Omer, Bergues, Cassel, Hazebrouck, Bailleul, Lumbres, Wormhout, Steenvoorde, Watten et leurs environs (Nord 59 / Pas-de-Calais 62).</p>
+      <p>J'interviens à domicile à Esquelbecq et à moins de 40 km par la route : Dunkerque, Saint-Omer, Bergues, Cassel, Hazebrouck, Bailleul, Lumbres, Wormhout, Steenvoorde, Watten et leurs environs (Nord 59 / Pas-de-Calais 62).</p>
     </details>
     <details class="faq-item reveal" name="faq-group">
       <summary>Quelles marques et quels appareils réparez-vous ?</summary>
@@ -1239,8 +1239,10 @@ document.querySelectorAll('.avis-toggle').forEach(toggle=>{
 });
 </script>
 <script>
-/* Vérificateur de secteur : rayon de 40 km (à vol d'oiseau) autour d'Esquelbecq, plus une marge de 2 km.
-   Les communes viennent de l'API officielle geo.api.gouv.fr ; seul le nom de ville ou le code postal saisi est envoyé. */
+/* Vérificateur de secteur : 40 km PAR LA ROUTE depuis Esquelbecq, plus une marge de 2 km.
+   Communes : API officielle geo.api.gouv.fr (seul le nom ou le code postal saisi est envoyé).
+   Itinéraire : service OSRM (OpenStreetMap), uniquement les coordonnées du centre de la commune choisie.
+   La route étant toujours plus longue que la ligne droite, une commune à plus de 42 km à vol d'oiseau est écartée sans calcul. */
 (function(){
   var ORIGIN={lat:50.89,lon:2.4276}, RAYON=40, MARGE=2;
   var input=document.getElementById('zoneCity'), btn=document.getElementById('zoneBtn'),
@@ -1270,8 +1272,7 @@ document.querySelectorAll('.avis-toggle').forEach(toggle=>{
     }).join('');
     list.hidden=false;
   }
-  function verdict(c){
-    var d=km(c.centre.coordinates[1],c.centre.coordinates[0]);
+  function show(c,d){
     var nom=esc(c.nom), cp=(c.codesPostaux||[])[0]||'';
     var tel='<a href="tel:+33744859895">07 44 85 98 95</a>';
     out.className='zone-result show';
@@ -1283,8 +1284,22 @@ document.querySelectorAll('.avis-toggle').forEach(toggle=>{
       out.innerHTML='⚠️ <strong>'+nom+'</strong> est en limite de mon secteur. Appelez-moi au '+tel+' pour que je vous confirme si je peux me déplacer.';
     } else {
       out.classList.add('out');
-      out.innerHTML='<strong>'+nom+'</strong> semble en dehors de mon secteur (rayon de 40 km autour d\'Esquelbecq). Si vous pensez que c\'est une erreur, appelez-moi au '+tel+'.';
+      out.innerHTML='<strong>'+nom+'</strong> semble en dehors de mon secteur (plus de 40 km par la route depuis Esquelbecq). Si vous pensez que c\'est une erreur, appelez-moi au '+tel+'.';
     }
+  }
+  var seqV=0;
+  function verdict(c){
+    var lat=c.centre.coordinates[1], lon=c.centre.coordinates[0], n=++seqV;
+    if(km(lat,lon)>RAYON+MARGE){ show(c,999); return; }
+    out.className='zone-result show out'; out.textContent='Calcul de l\'itinéraire…';
+    fetch('https://router.project-osrm.org/route/v1/driving/'+ORIGIN.lon+','+ORIGIN.lat+';'+lon+','+lat+'?overview=false&alternatives=false')
+      .then(function(r){ if(!r.ok) throw new Error('route'); return r.json(); })
+      .then(function(j){
+        if(n!==seqV) return;
+        if(j.code!=='Ok'||!j.routes||!j.routes[0]) throw new Error('route');
+        show(c,j.routes[0].distance/1000);
+      })
+      .catch(function(){ if(n===seqV) fail(); });
   }
   function pick(i){
     var c=items[i]; if(!c) return;
