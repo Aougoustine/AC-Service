@@ -313,6 +313,7 @@ footer span{color:var(--cyan);}
 .zone-result.ok{background:rgba(46,204,143,.1);border:1px solid rgba(46,204,143,.45);color:#7ee0b3;}
 .zone-result.limit{background:rgba(255,178,56,.1);border:1px solid rgba(255,178,56,.45);color:#ffd08a;}
 .zone-result.out{background:rgba(255,255,255,.05);border:1px solid var(--border);color:var(--text-light);}
+.zone-result.no{background:rgba(255,92,92,.1);border:1px solid rgba(255,92,92,.45);color:#ff9b9b;}
 .zone-result a{font-weight:700;}
 @media(max-width:560px){.zone-check-row{flex-direction:column;}.zone-check button{width:100%;max-width:none;}}
 .interv-more{display:block;margin-top:.9rem;font-size:.85rem;font-weight:600;color:var(--cyan);text-decoration:none;}
@@ -512,6 +513,7 @@ footer span{color:var(--cyan);}
   </div></a>
   <ul class="nav-links" id="navLinks">
     <li><a href="#forfaits">Tarifs</a></li>
+    <li><a href="#zone">Quelle zone ?</a></li>
     <li><a href="#faq">FAQ</a></li>
     <li><a href="rdv.html" class="nav-cta">Prendre RDV</a></li>
   </ul>
@@ -1283,8 +1285,8 @@ document.querySelectorAll('.avis-toggle').forEach(toggle=>{
       out.classList.add('limit');
       out.innerHTML='⚠️ <strong>'+nom+'</strong> est en limite de mon secteur. Appelez-moi au '+tel+' pour que je vous confirme si je peux me déplacer.';
     } else {
-      out.classList.add('out');
-      out.innerHTML='<strong>'+nom+'</strong> semble en dehors de mon secteur (plus de 40 km par la route depuis Esquelbecq). Si vous pensez que c\'est une erreur, appelez-moi au '+tel+'.';
+      out.classList.add('no');
+      out.innerHTML='❌ <strong>'+nom+'</strong> '+(cp?'('+esc(cp)+') ':'')+'est en dehors de mon secteur d\'intervention (plus de 40 km par la route depuis Esquelbecq).';
     }
   }
   var seqV=0;
