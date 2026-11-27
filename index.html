@@ -1241,9 +1241,9 @@ document.querySelectorAll('.avis-toggle').forEach(toggle=>{
 });
 </script>
 <script>
-/* Vérificateur de secteur : 40 km PAR LA ROUTE depuis Esquelbecq, plus une marge de 2 km.
+/* Vérificateur de secteur : 40 km PAR LA ROUTE (itinéraire le plus COURT) depuis Esquelbecq, plus une marge de 2 km.
    Communes : API officielle geo.api.gouv.fr (seul le nom ou le code postal saisi est envoyé).
-   Itinéraire : service OSRM (OpenStreetMap), uniquement les coordonnées du centre de la commune choisie.
+   Itinéraire : moteur Valhalla (FOSSGIS, données OpenStreetMap), uniquement les coordonnées du centre de la commune choisie.
    La route étant toujours plus longue que la ligne droite, une commune à plus de 42 km à vol d'oiseau est écartée sans calcul. */
 (function(){
   var ORIGIN={lat:50.89,lon:2.4276}, RAYON=40, MARGE=2;
@@ -1294,12 +1294,13 @@ document.querySelectorAll('.avis-toggle').forEach(toggle=>{
     var lat=c.centre.coordinates[1], lon=c.centre.coordinates[0], n=++seqV;
     if(km(lat,lon)>RAYON+MARGE){ show(c,999); return; }
     out.className='zone-result show out'; out.textContent='Calcul de l\'itinéraire…';
-    fetch('https://router.project-osrm.org/route/v1/driving/'+ORIGIN.lon+','+ORIGIN.lat+';'+lon+','+lat+'?overview=false&alternatives=false')
+    var q={locations:[{lat:ORIGIN.lat,lon:ORIGIN.lon},{lat:lat,lon:lon}],costing:'auto',costing_options:{auto:{shortest:true}},units:'kilometers',directions_type:'none'};
+    fetch('https://valhalla1.openstreetmap.de/route?json='+encodeURIComponent(JSON.stringify(q)))
       .then(function(r){ if(!r.ok) throw new Error('route'); return r.json(); })
       .then(function(j){
         if(n!==seqV) return;
-        if(j.code!=='Ok'||!j.routes||!j.routes[0]) throw new Error('route');
-        show(c,j.routes[0].distance/1000);
+        if(!j.trip||!j.trip.summary||typeof j.trip.summary.length!=='number') throw new Error('route');
+        show(c,j.trip.summary.length);
       })
       .catch(function(){ if(n===seqV) fail(); });
   }
