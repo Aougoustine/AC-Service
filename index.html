@@ -848,7 +848,7 @@ footer span{color:var(--cyan);}
         <div class="forfaits-note">
           <div class="forfaits-note-row">
             <span class="forfaits-note-icon">🔧</span>
-            <span id="faqSecondVisitNote"><strong>2ème passage (pose de la pièce commandée) :</strong> forfait déplacement de <strong>30 €</strong> uniquement + prix de la pièce — le forfait d'intervention complet n'est plus refacturé.</span>
+            <span id="faqSecondVisitNote"><strong>2ème passage :</strong> forfait déplacement de <strong>30 €</strong> uniquement + prix de la pièce — le forfait d'intervention complet n'est plus refacturé.</span>
           </div>
         </div>
       </div>
@@ -1021,7 +1021,7 @@ footer span{color:var(--cyan);}
       if(data.secondVisitFee != null){
         var fee = Math.round(data.secondVisitFee);
         var noteEl = document.getElementById('faqSecondVisitNote');
-        if(noteEl) noteEl.innerHTML = '<strong>2ème passage (pose de la pièce commandée) :</strong> forfait déplacement de <strong>'+fee+' €</strong> uniquement + prix de la pièce — le forfait d\'intervention complet n\'est plus refacturé.';
+        if(noteEl) noteEl.innerHTML = '<strong>2ème passage :</strong> forfait déplacement de <strong>'+fee+' €</strong> uniquement + prix de la pièce — le forfait d\'intervention complet n\'est plus refacturé.';
 
         var faqPartsFeeEl = document.getElementById('faqPartsFee');
         if(faqPartsFeeEl) faqPartsFeeEl.textContent = fee;
