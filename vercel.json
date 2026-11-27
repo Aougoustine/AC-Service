@@ -1,4 +1,12 @@
 {
+  "redirects": [
+    { "source": "/reparation-lave-linge.html", "destination": "/", "permanent": true },
+    { "source": "/reparation-lave-vaisselle.html", "destination": "/", "permanent": true },
+    { "source": "/reparation-seche-linge.html", "destination": "/", "permanent": true },
+    { "source": "/reparation-refrigerateur-congelateur.html", "destination": "/", "permanent": true },
+    { "source": "/reparation-four-micro-ondes-plaque.html", "destination": "/", "permanent": true },
+    { "source": "/reparation-petit-electromenager.html", "destination": "/", "permanent": true }
+  ],
   "headers": [
     {
       "source": "/assets/:path*",
