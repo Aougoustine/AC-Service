@@ -97,6 +97,14 @@ footer span{color:var(--cyan);}
 .form-section-title{font-family:'Rajdhani',sans-serif;font-weight:700;text-transform:uppercase;letter-spacing:.06em;color:var(--cyan);font-size:.9rem;margin-bottom:1.3rem;}
 .form-grid>div{min-width:0;}
 .form-full{grid-column:1 / -1;}
+.extra-appliance{margin-bottom:1rem;padding:1rem 1rem 1.1rem;border:1px solid rgba(0,180,216,.3);border-left:3px solid var(--cyan);border-radius:10px;background:rgba(0,180,216,.05);}
+.extra-appliance-head{display:flex;justify-content:space-between;align-items:center;gap:1rem;margin-bottom:.9rem;font-family:'Rajdhani',sans-serif;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--cyan);}
+.extra-remove{background:none;border:none;color:#ff8080;font-size:.8rem;font-weight:700;cursor:pointer;padding:.2rem .4rem;font-family:'Inter',sans-serif;}
+.extra-appliance .appareil-autre{display:none;margin-top:.6rem;}
+.add-appliance-btn{width:100%;background:rgba(0,180,216,.1);border:1px dashed rgba(0,180,216,.55);border-radius:8px;color:var(--cyan);font-family:'Rajdhani',sans-serif;font-weight:700;font-size:1rem;letter-spacing:.06em;text-transform:uppercase;padding:.8rem 1rem;cursor:pointer;transition:background .2s;}
+.add-appliance-btn:hover{background:rgba(0,180,216,.18);}
+.add-appliance-btn[hidden]{display:none;}
+.fee-per-appliance{margin-top:.7rem;padding:.75rem 1rem;border-radius:8px;background:rgba(255,178,56,.1);border:1px solid rgba(255,178,56,.4);color:#ffd08a;font-size:.88rem;line-height:1.5;}
 label{display:block;font-family:'Rajdhani',sans-serif;font-size:.85rem;font-weight:600;letter-spacing:.08em;text-transform:uppercase;color:var(--text-light);margin-bottom:.4rem;}
 input:not([type="checkbox"]):not([type="radio"]),select,textarea{width:100%;max-width:100%;box-sizing:border-box;background:rgba(255,255,255,.06);border:1px solid rgba(0,180,216,.25);border-radius:8px;color:var(--white);font-family:'Inter',sans-serif;font-size:16px;padding:.75rem 1rem;transition:border-color .25s,box-shadow .25s;outline:none;-webkit-appearance:none;}
 input:not([type="checkbox"]):not([type="radio"]):focus,select:focus,textarea:focus{border-color:var(--cyan);box-shadow:0 0 0 3px rgba(0,180,216,.15);}
@@ -291,6 +299,11 @@ textarea{resize:vertical;min-height:110px;}
           <div class="form-full">
             <label for="panne">Description de la panne *</label>
             <textarea id="panne" name="panne" placeholder="Décrivez le problème rencontré…" required></textarea>
+          </div>
+          <div class="form-full">
+            <div id="extraAppliances"></div>
+            <button type="button" class="add-appliance-btn" id="addApplianceBtn">➕ Ajouter un autre appareil</button>
+            <p class="fee-per-appliance"><strong>Un forfait est facturé par appareil</strong> : deux appareils à réparer, c'est deux forfaits.</p>
           </div>
           <div class="form-full">
             <label>&nbsp;</label>
@@ -640,6 +653,7 @@ async function sendToGestionApp(d){
         model: d.modele,
         referral: d.source,
         issue: d.panne,
+        extraAppliances: d.extraAppliances || [],
         date: d.rdvDate,
         slot: d.rdvSlot,
         photoAppareilDataUrl: photoAppareilDataUrl,
@@ -683,6 +697,11 @@ function handleSubmit(e){
     alert("Merci d'indiquer une adresse email valide.");
     return;
   }
+  const extraAppliances = collectExtraAppliances();
+  if(extraAppliances.some(function(x){ return !x.applianceType || !x.issue; })){
+    alert("Merci d'indiquer le type et la panne de chaque appareil ajouté.");
+    return;
+  }
   if(!rdvDate||!rdvSlot){
     alert('Merci de choisir un jour et un créneau (matin ou après-midi) dans le calendrier.');
     return;
@@ -699,7 +718,8 @@ function handleSubmit(e){
 
   sendToGestionApp({
     prenom: prenom, nom: nom, tel: tel, adresse: adresseComplete, codePostal: codePostal, ville: ville, appareil: appareil, panne: panneEnrichie,
-    marque: fv('marque'), modele: fv('modele'), email: fv('email'), source: fv('source'), rdvDate: rdvDate, rdvSlot: rdvSlot
+    marque: fv('marque'), modele: fv('modele'), email: fv('email'), source: fv('source'), rdvDate: rdvDate, rdvSlot: rdvSlot,
+    extraAppliances: extraAppliances
   });
 
   const btn=document.getElementById('submitBtn');
@@ -838,6 +858,72 @@ document.addEventListener('DOMContentLoaded', calInit);
     sel.style.display = 'block';
     sel.value = '';
   });
+})();
+
+/* ────────── Appareils supplémentaires (un forfait par appareil) ────────── */
+var MAX_APPAREILS = 4; // l'appareil principal + 3 ajoutés
+
+function collectExtraAppliances(){
+  return [].map.call(document.querySelectorAll('#extraAppliances .extra-appliance'), function(bloc){
+    var sel = bloc.querySelector('select');
+    var type = sel.value === 'Autre' ? bloc.querySelector('.appareil-autre').value.trim() : sel.value;
+    return {
+      applianceType: type,
+      brand: bloc.querySelector('.extra-marque').value.trim(),
+      model: bloc.querySelector('.extra-modele').value.trim(),
+      issue: bloc.querySelector('textarea').value.trim()
+    };
+  });
+}
+
+(function(){
+  var box = document.getElementById('extraAppliances');
+  var addBtn = document.getElementById('addApplianceBtn');
+
+  var first = document.getElementById('appareil');
+  if(!box || !addBtn || !first) return;
+  function numeroter(){
+    var blocs = box.querySelectorAll('.extra-appliance');
+    [].forEach.call(blocs, function(bloc, k){
+      var n = k + 2;
+      bloc.querySelector('.extra-title').textContent = 'Appareil ' + n;
+      bloc.querySelector('select').name = 'appareil_' + n;
+      bloc.querySelector('.appareil-autre').name = 'appareil_autre_' + n;
+      bloc.querySelector('.extra-marque').name = 'marque_' + n;
+      bloc.querySelector('.extra-modele').name = 'modele_' + n;
+      bloc.querySelector('textarea').name = 'panne_' + n;
+    });
+    addBtn.hidden = blocs.length >= MAX_APPAREILS - 1;
+  }
+
+  function ajouter(){
+    var bloc = document.createElement('div');
+    bloc.className = 'extra-appliance';
+    bloc.innerHTML =
+      '<div class="extra-appliance-head"><span class="extra-title"></span><button type="button" class="extra-remove">✕ Retirer</button></div>' +
+      '<div class="form-grid">' +
+        '<div class="form-full"><label>Type d\'appareil *</label><select required></select>' +
+          '<input type="text" class="appareil-autre" placeholder="Précisez le type d\'appareil"></div>' +
+        '<div><label>Marque (facultatif)</label><input type="text" class="extra-marque" placeholder="ex : Bosch, Samsung…"></div>' +
+        '<div><label>Modèle (facultatif)</label><input type="text" class="extra-modele" placeholder="plaque signalétique"></div>' +
+        '<div class="form-full"><label>Description de la panne *</label><textarea required placeholder="Décrivez le problème rencontré…"></textarea></div>' +
+      '</div>';
+    var sel = bloc.querySelector('select');
+    sel.innerHTML = first.innerHTML; // mêmes choix que le premier appareil
+    sel.selectedIndex = 0;
+    var autre = bloc.querySelector('.appareil-autre');
+    sel.addEventListener('change', function(){
+      var isAutre = sel.value === 'Autre';
+      autre.style.display = isAutre ? 'block' : 'none';
+      autre.required = isAutre;
+    });
+    bloc.querySelector('.extra-remove').addEventListener('click', function(){ bloc.remove(); numeroter(); });
+    box.appendChild(bloc);
+    numeroter();
+    sel.focus();
+  }
+
+  addBtn.addEventListener('click', ajouter);
 })();
 
 /* ────────── Autocomplétion adresse (Géoplateforme IGN) ────────── */
