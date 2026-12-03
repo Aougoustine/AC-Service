@@ -117,6 +117,16 @@ textarea{resize:vertical;min-height:110px;}
 .pay-note-icon{font-size:1.25rem;line-height:1.3;flex-shrink:0;}
 .pay-note strong{display:block;font-size:.95rem;color:#f0f4ff;font-weight:700;}
 .pay-note p{margin:.25rem 0 0;font-size:.86rem;line-height:1.5;color:var(--text-light);}
+.photo-choices{display:flex;gap:.6rem;flex-wrap:wrap;}
+.photo-choices label{flex:1 1 130px;min-width:0;box-sizing:border-box;display:flex;align-items:center;justify-content:center;gap:.35rem;margin:0;min-height:44px;text-align:center;white-space:normal;line-height:1.25;background:rgba(0,180,216,.1);border:1px solid rgba(0,180,216,.3);color:var(--cyan);border-radius:8px;padding:.65rem .5rem;font-size:.82rem;font-weight:700;letter-spacing:.05em;cursor:pointer;}
+.photo-modal-card{box-sizing:border-box;overscroll-behavior:contain;}
+@media(max-width:480px){
+  #photoModalOverlay{padding:.6rem !important;}
+  .photo-modal-card{padding:1.2rem 1rem !important;max-height:calc(100vh - 1.2rem) !important;max-height:calc(100dvh - 1.2rem) !important;}
+  .photo-box{padding:1rem .8rem !important;}
+  .photo-choices{flex-direction:column;}
+  .photo-choices label{flex:0 0 auto;width:100%;}
+}
 .photo-modal-btn{width:100%;box-sizing:border-box;background:linear-gradient(135deg,var(--cyan),#0077b6);border:none;border-radius:8px;color:#fff;font-family:'Rajdhani',sans-serif;font-size:.95rem;font-weight:700;letter-spacing:.05em;text-transform:uppercase;padding:.75rem 1rem;cursor:pointer;box-shadow:0 4px 20px rgba(0,180,216,.3);transition:transform .2s,box-shadow .2s;}
 .photo-modal-btn:hover{transform:translateY(-2px);box-shadow:0 8px 28px rgba(0,180,216,.5);}
 #form-success{display:none;text-align:center;padding:2rem;}
@@ -384,36 +394,36 @@ textarea{resize:vertical;min-height:110px;}
 </section>
 
 <!-- ── Fenêtre d'ajout de photos (appareil + plaque signalétique) ── -->
-<div id="photoModalOverlay" style="display:none;position:fixed;inset:0;background:rgba(0,0,0,.7);z-index:999;align-items:center;justify-content:center;padding:1.2rem;">
-  <div style="background:#010e22;border:1px solid var(--border);border-top:3px solid var(--cyan);border-radius:14px;max-width:480px;width:100%;padding:1.8rem;max-height:90vh;overflow-y:auto;">
+<div id="photoModalOverlay" style="display:none;position:fixed;inset:0;background:rgba(0,0,0,.7);z-index:10001;align-items:center;justify-content:center;padding:1.2rem;">
+  <div class="photo-modal-card" style="background:#010e22;border:1px solid var(--border);border-top:3px solid var(--cyan);border-radius:14px;max-width:480px;width:100%;padding:1.8rem;max-height:90vh;overflow-y:auto;">
     <h3 style="font-family:'Rajdhani',sans-serif;text-transform:uppercase;letter-spacing:.04em;margin-bottom:.4rem;">📷 Ajouter des photos</h3>
     <p style="font-size:.82rem;opacity:.65;margin-bottom:1.4rem;">Facultatif, mais ça nous aide à préparer l'intervention. Vous pouvez choisir une photo depuis votre galerie ou en prendre une directement.</p>
 
-    <div style="background:rgba(0,180,216,.05);border:1px solid rgba(0,180,216,.2);border-radius:14px;padding:1.2rem;margin-bottom:1.2rem;text-align:center;">
+    <div class="photo-box" style="background:rgba(0,180,216,.05);border:1px solid rgba(0,180,216,.2);border-radius:14px;padding:1.2rem;margin-bottom:1.2rem;text-align:center;">
       <div style="font-size:.85rem;font-weight:700;text-transform:uppercase;letter-spacing:.04em;margin-bottom:.9rem;">Photo de l'appareil</div>
       <div id="photoAppareilPreview" style="width:100%;height:110px;border-radius:10px;background:rgba(255,255,255,.05);display:flex;align-items:center;justify-content:center;font-size:2.2rem;margin-bottom:.7rem;overflow:hidden;">📱</div>
       <div id="photoAppareilLabel" style="font-size:.8rem;color:var(--text-light);margin-bottom:.3rem;word-break:break-word;">Aucune photo choisie</div>
       <button type="button" id="removePhotoAppareilBtn" style="display:none;background:none;border:none;color:#ff8080;font-size:.76rem;font-weight:700;cursor:pointer;margin-bottom:.8rem;padding:0;">🗑️ Retirer la photo</button>
-      <div style="display:flex;gap:.6rem;">
-        <label style="flex:1;background:rgba(0,180,216,.1);border:1px solid rgba(0,180,216,.3);color:var(--cyan);border-radius:8px;padding:.65rem .5rem;font-size:.78rem;font-weight:700;cursor:pointer;white-space:nowrap;">📷 Prendre une photo
+      <div class="photo-choices">
+        <label>📷 Prendre une photo
           <input type="file" id="photoAppareilCamera" accept="image/*" capture="environment" style="display:none;">
         </label>
-        <label style="flex:1;background:rgba(0,180,216,.1);border:1px solid rgba(0,180,216,.3);color:var(--cyan);border-radius:8px;padding:.65rem .5rem;font-size:.78rem;font-weight:700;cursor:pointer;white-space:nowrap;">🖼️ Galerie
+        <label>🖼️ Galerie
           <input type="file" id="photoAppareilGallery" accept="image/*" style="display:none;">
         </label>
       </div>
     </div>
 
-    <div style="background:rgba(0,180,216,.05);border:1px solid rgba(0,180,216,.2);border-radius:14px;padding:1.2rem;margin-bottom:1.6rem;text-align:center;">
+    <div class="photo-box" style="background:rgba(0,180,216,.05);border:1px solid rgba(0,180,216,.2);border-radius:14px;padding:1.2rem;margin-bottom:1.6rem;text-align:center;">
       <div style="font-size:.85rem;font-weight:700;text-transform:uppercase;letter-spacing:.04em;margin-bottom:.9rem;">Photo de la plaque signalétique</div>
       <div id="photoPlaquePreview" style="width:100%;height:110px;border-radius:10px;background:rgba(255,255,255,.05);display:flex;align-items:center;justify-content:center;font-size:2.2rem;margin-bottom:.7rem;overflow:hidden;">🏷️</div>
       <div id="photoPlaqueLabel" style="font-size:.8rem;color:var(--text-light);margin-bottom:.3rem;word-break:break-word;">Aucune photo choisie</div>
       <button type="button" id="removePhotoPlaqueBtn" style="display:none;background:none;border:none;color:#ff8080;font-size:.76rem;font-weight:700;cursor:pointer;margin-bottom:.8rem;padding:0;">🗑️ Retirer la photo</button>
-      <div style="display:flex;gap:.6rem;">
-        <label style="flex:1;background:rgba(0,180,216,.1);border:1px solid rgba(0,180,216,.3);color:var(--cyan);border-radius:8px;padding:.65rem .5rem;font-size:.78rem;font-weight:700;cursor:pointer;white-space:nowrap;">📷 Prendre une photo
+      <div class="photo-choices">
+        <label>📷 Prendre une photo
           <input type="file" id="photoPlaqueCamera" accept="image/*" capture="environment" style="display:none;">
         </label>
-        <label style="flex:1;background:rgba(0,180,216,.1);border:1px solid rgba(0,180,216,.3);color:var(--cyan);border-radius:8px;padding:.65rem .5rem;font-size:.78rem;font-weight:700;cursor:pointer;white-space:nowrap;">🖼️ Galerie
+        <label>🖼️ Galerie
           <input type="file" id="photoPlaqueGallery" accept="image/*" style="display:none;">
         </label>
       </div>

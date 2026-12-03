@@ -389,6 +389,11 @@ footer span{color:var(--cyan);}
 /* ══ Forfaits : switch Gros / Petit électroménager ══ */
 .forfaits-toggle{display:flex;width:fit-content;gap:.2rem;background:rgba(255,255,255,.05);border:1px solid var(--border);border-radius:50px;padding:.3rem;margin:0 auto 2.5rem;}
 .forfaits-toggle-item{border:none;background:transparent;color:var(--text-light);font-family:'Rajdhani',sans-serif;font-weight:700;text-transform:uppercase;letter-spacing:.03em;font-size:.78rem;padding:.65rem 1.3rem;border-radius:50px;cursor:pointer;transition:.2s;white-space:nowrap;}
+@media(max-width:360px){
+  .forfaits-toggle{width:auto;max-width:100%;}
+  .forfaits-toggle .forfaits-toggle-item{flex:1;min-width:0;white-space:normal;line-height:1.2;font-size:.66rem;padding:.5rem .45rem;}
+  .contact-item{max-width:100%;min-width:0;font-size:.9rem;overflow-wrap:anywhere;}
+}
 .forfaits-toggle-item.active{background:linear-gradient(135deg,var(--cyan),#0077b6);color:#fff;}
 .forfaits-toggle-item:not(.active):hover{color:var(--white);}
 .forfaits-slider{overflow:hidden;}
