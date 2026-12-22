@@ -545,13 +545,14 @@ function renderStrip(){
   }
 }
 
-/* Molette de la souris sur la bande des jours : fait défiler les jours (sinon elle ne
-   bouge que la page, la bande étant horizontale). Aux deux extrémités, la molette
+/* Molette de la souris sur tout l'encadré du calendrier : fait défiler les jours (sinon elle
+   ne bouge que la page, la bande étant horizontale). Aux deux extrémités, la molette
    reprend la main sur la page pour ne jamais « piéger » le visiteur. */
 (function(){
   const wrap=document.querySelector('.cal-strip-wrapper');
-  if(!wrap) return;
-  wrap.addEventListener('wheel',function(e){
+  const box=document.querySelector('.cal-wrapper');
+  if(!wrap || !box) return;
+  box.addEventListener('wheel',function(e){
     if(wrap.scrollWidth<=wrap.clientWidth) return;
     if(Math.abs(e.deltaX)>Math.abs(e.deltaY)) return; // geste déjà horizontal (pavé tactile)
     const unit=e.deltaMode===1?32:e.deltaMode===2?wrap.clientWidth:1;
