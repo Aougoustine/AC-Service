@@ -546,21 +546,27 @@ function renderStrip(){
 }
 
 /* Molette de la souris sur tout l'encadré du calendrier : fait défiler les jours (sinon elle
-   ne bouge que la page, la bande étant horizontale). Aux deux extrémités, la molette
-   reprend la main sur la page pour ne jamais « piéger » le visiteur. */
+   ne bouge que la page, la bande étant horizontale). Quand les jours arrivent au bout, le
+   reste du même mouvement de molette (l'élan) est absorbé au lieu de faire bouger la page ;
+   dès que la molette s'est arrêtée un instant, un nouveau mouvement reprend la main sur la
+   page, pour ne jamais « piéger » le visiteur. */
 (function(){
   const wrap=document.querySelector('.cal-strip-wrapper');
   const box=document.querySelector('.cal-wrapper');
   if(!wrap || !box) return;
+  let lastHandled=0;
   box.addEventListener('wheel',function(e){
     if(wrap.scrollWidth<=wrap.clientWidth) return;
     if(Math.abs(e.deltaX)>Math.abs(e.deltaY)) return; // geste déjà horizontal (pavé tactile)
     const unit=e.deltaMode===1?32:e.deltaMode===2?wrap.clientWidth:1;
     const dx=e.deltaY*unit;
     const max=wrap.scrollWidth-wrap.clientWidth;
-    if((dx<0 && wrap.scrollLeft<=0) || (dx>0 && wrap.scrollLeft>=max-1)) return;
+    const now=Date.now();
+    const atEdge=(dx<0 && wrap.scrollLeft<=0) || (dx>0 && wrap.scrollLeft>=max-1);
+    if(atEdge && now-lastHandled>400) return; // nouveau mouvement au bout : la page reprend la main
+    lastHandled=now;
     e.preventDefault();
-    wrap.scrollLeft+=dx;
+    if(!atEdge) wrap.scrollLeft+=dx;
   },{passive:false});
 })();
 
