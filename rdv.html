@@ -545,14 +545,15 @@ function renderStrip(){
   }
 }
 
-/* Molette de la souris sur tout l'encadré du calendrier : fait défiler les jours (sinon elle
+/* Molette de la souris sur tout l'encadré « Choisissez une date » : fait défiler les jours (sinon elle
    ne bouge que la page, la bande étant horizontale). Quand les jours arrivent au bout, le
    reste du même mouvement de molette (l'élan) est absorbé au lieu de faire bouger la page ;
    dès que la molette s'est arrêtée un instant, un nouveau mouvement reprend la main sur la
    page, pour ne jamais « piéger » le visiteur. */
 (function(){
   const wrap=document.querySelector('.cal-strip-wrapper');
-  const box=document.querySelector('.cal-wrapper');
+  // Tout l'encadré « Choisissez une date » (titre, calendrier, créneaux, champ qui suit).
+  const box=wrap ? wrap.closest('.form-section') : null;
   if(!wrap || !box) return;
   let lastHandled=0;
   box.addEventListener('wheel',function(e){
