@@ -556,7 +556,8 @@ function renderStrip(){
   const box=wrap ? wrap.closest('.form-section') : null;
   if(!wrap || !box) return;
   let lastHandled=0;
-  box.addEventListener('wheel',function(e){
+  function onWheel(e){
+    if(e.ctrlKey) return; // Ctrl + molette = zoom du navigateur, on n'y touche pas
     if(wrap.scrollWidth<=wrap.clientWidth) return;
     if(Math.abs(e.deltaX)>Math.abs(e.deltaY)) return; // geste déjà horizontal (pavé tactile)
     const unit=e.deltaMode===1?32:e.deltaMode===2?wrap.clientWidth:1;
@@ -568,6 +569,14 @@ function renderStrip(){
     lastHandled=now;
     e.preventDefault();
     if(!atEdge) wrap.scrollLeft+=dx;
+  }
+  box.addEventListener('wheel',onWheel,{passive:false});
+  // Le bouton WhatsApp flottant passe parfois au-dessus de l'encadré (fenêtre étroite ou basse) :
+  // la molette y reste celle de l'encadré tant que la souris est dans ses limites.
+  const wa=document.querySelector('.btn-whatsapp-float');
+  if(wa) wa.addEventListener('wheel',function(e){
+    const r=box.getBoundingClientRect();
+    if(e.clientX>=r.left && e.clientX<=r.right && e.clientY>=r.top && e.clientY<=r.bottom) onWheel(e);
   },{passive:false});
 })();
 
